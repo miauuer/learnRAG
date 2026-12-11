@@ -1,0 +1,23 @@
+[project]
+name = "learnrag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "miaopu", email = "miaoqingpu@bolegames.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "langchain>=1.5.2",
+    "langchain-chroma>=1.2.0",
+    "langchain-community>=0.4.2",
+    "langchain-ollama>=1.2.0",
+    "langchain-text-splitters>=1.2.0",
+]
+
+[project.scripts]
+learnrag = "learnrag:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
