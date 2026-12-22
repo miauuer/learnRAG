@@ -1,0 +1,19 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 虚拟环境与工具
+.venv/
+.uv/
+
+# Chroma 向量库（每次 ingest 生成的二进制和 sqlite）
+data/chroma/
+
+# 系统与编辑器文件
+.DS_Store
+.vscode/
+.idea/
+
+# 环境变量/密钥
+.env

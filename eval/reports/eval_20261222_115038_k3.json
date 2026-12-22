@@ -1,0 +1,741 @@
+{
+  "summary": {
+    "timestamp": "20261222_115038",
+    "k": 3,
+    "model": "qwen2.5:7b",
+    "judge_model": "qwen2.5:7b",
+    "embed_model": "bge-m3",
+    "total": 18,
+    "passed_count": 16,
+    "pass_rate": 0.8888888888888888,
+    "avg_keyword_recall": 0.8979166666666667,
+    "full_hit_rate": 0.75,
+    "avg_correctness": 4.444444444444445,
+    "avg_faithfulness": 4.777777777777778,
+    "total_seconds": 555.95,
+    "by_category": {
+      "基础事实与表格解析": {
+        "count": 3,
+        "pass_rate": 0.6666666666666666,
+        "avg_keyword_recall": 0.6888888888888888,
+        "avg_correctness": 3.6666666666666665,
+        "avg_faithfulness": 4.333333333333333
+      },
+      "易混淆与反直觉细节": {
+        "count": 3,
+        "pass_rate": 1.0,
+        "avg_keyword_recall": 1.0,
+        "avg_correctness": 5.0,
+        "avg_faithfulness": 5.0
+      },
+      "跨章节多跳聚合": {
+        "count": 3,
+        "pass_rate": 1.0,
+        "avg_keyword_recall": 0.7666666666666666,
+        "avg_correctness": 4.0,
+        "avg_faithfulness": 5.0
+      },
+      "边界条件与流程顺序": {
+        "count": 4,
+        "pass_rate": 1.0,
+        "avg_keyword_recall": 1.0,
+        "avg_correctness": 5.0,
+        "avg_faithfulness": 5.0
+      },
+      "文档冲突与拒答防幻觉": {
+        "count": 4,
+        "pass_rate": 0.75,
+        "avg_keyword_recall": 1.0,
+        "avg_correctness": 4.25,
+        "avg_faithfulness": 4.5
+      },
+      "文档末尾定位": {
+        "count": 1,
+        "pass_rate": 1.0,
+        "avg_keyword_recall": 1.0,
+        "avg_correctness": 5.0,
+        "avg_faithfulness": 5.0
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "category": "基础事实与表格解析",
+      "question": "NG 的盘面规格和 JP 层级分别是怎样的？哪些 JP 不会涨？",
+      "ground_truth": "NG 是 3X5 盘面、243 ways；共有 5 层 JP：GRAND、MAXI、MAJOR、MINOR、MINI，其中 MAJOR、MINOR、MINI 不涨。",
+      "is_unanswerable": false,
+      "keyword_recall": 0.4,
+      "matched_keywords": [
+        "GRAND",
+        "MAJOR"
+      ],
+      "missed_keywords": [
+        "3X5",
+        "243ways",
+        "不涨"
+      ],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案",
+          "preview": "# 二、数学开案   BG1_SC2 收周围九宫格分数时，不会收 wheelSC （它本身不带分）   BG 结算时，乘倍列上的 wheelSC 触发的 JP 转盘将不会有 GRAND 和 MAXI，只有下三层 JP中到的 MAJOR / "
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  每个立绘有 4 个收集进度：0~3，0 为初始进度，3 为收集满中奖进度   3.  NG 期间会掉落 **SC1~4**，SC4 只会在第 3 列掉落   1.  SC1~3 分别对应立绘 1~3，掉落后会收集到对应立绘处，使其收"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  盘面内会随机掉落 prizeSC、wheelSC、BG3_SC1、BG3_SC2   1.  **prizeSC** 上只有赢分，会在 BG 结算时被收集   2.  **wheelSC** 会在结算时中一个 JP 转盘，随机中 5"
+        }
+      ],
+      "actual_answer": "【原文依据】：\n- 盘面内会随机掉落 prizeSC、wheelSC、BG3_SC1、BG3_SC2\n- wheelSC 会在结算时中一个 JP 转盘，随机中 5 种 JP 中的一种\n- BG 结算时，乘倍列上的 wheelSC 触发的 JP 转盘将不会有 GRAND 和 MAXI，只有下三层 JP 中到的 MAJOR / MINOR / MINI 也会得到对应的乘倍加成（JP 转盘正常显示 GRAND MAXI，数学控制不中 GRAND MAXI）\n\n【结论】：\nNG 的盘面规格是 3 个盘面，从上到下分别为盘面 3、盘面 2、盘面 1。JP 层级分别是 GRAND、MAXI、MAJOR、MINOR、MINI。在结算时，wheelSC 触发的 JP 转盘不会出现 GRAND 和 MAXI，只有 MAJOR、MINOR、MINI 会得到对应的乘倍加成。",
+      "correctness": 4,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答遗漏了NG的盘面规格和JP层级的具体信息，但忠实于参考资料。",
+      "elapsed_seconds": 27.79
+    },
+    {
+      "id": "Q02",
+      "category": "基础事实与表格解析",
+      "question": "BG 三个盘面全盘分别能获得多少倍押注赢分？",
+      "ground_truth": "盘面 1 全盘获得 100 倍押注赢分，盘面 2 全盘获得 125 倍押注赢分，盘面 3 全盘获得 150 倍押注赢分。",
+      "is_unanswerable": false,
+      "keyword_recall": 0.6666666666666666,
+      "matched_keywords": [
+        "125",
+        "150"
+      ],
+      "missed_keywords": [
+        "100"
+      ],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "2.  **全盘**可直接获得 150 倍押注赢分   7.  BG1_SC1 / BG2_SC1 / BG3_SC1 如果飞向 已解锁的、但没有转动次数的 盘面，将会重新激活该盘面，剩余转动次数重置为 3   8.  若其它盘面都已解锁且"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "2.  **全盘**可直接获得 125 倍押注赢分   3.  **乘倍列补充说明**：   1.  某一列若多次被 BG2_SC2 加成，对应的乘倍会累加   2.  某一列最多累加乘倍 4 次   3.  若对应整个盘面的每一列都已经被"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "4.  **BG3_SC2** 掉落或出现后，会原地消失，然后随机飞向本盘面的某一个 prizeSC，使其获得 boost 状态，在之后的每局（仅限本盘面）都会加分   1.  一个 prizeSC 只会获得 boost 状态一次   2."
+        }
+      ],
+      "actual_answer": "【原文依据】：2. **全盘**可直接获得 125 倍押注赢分  \n9. 2.  **全盘**可直接获得 150 倍押注赢分\n\n【结论】：BG 三个盘面全盘分别能获得 125 倍和 150 倍押注赢分。具体是哪一个盘面获得 125 倍，另一个盘面获得 150 倍，资料中未明确指出。",
+      "correctness": 3,
+      "faithfulness": 3,
+      "passed": false,
+      "judge_reason": "遗漏了标准答案中提到的具体倍数，且未明确指出各盘面的具体倍数分配。",
+      "elapsed_seconds": 23.47
+    },
+    {
+      "id": "Q03",
+      "category": "基础事实与表格解析",
+      "question": "SC4 的掉落有什么限制？它触发进入的 BG 有什么特殊加成？",
+      "ground_truth": "SC4 只会在第 3 列掉落，且不会和 SC1~3 同时掉落；由 SC4 触发立绘进入的 BG 将会掉落更多 BGSC1 和 BGSC2。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "SC4",
+        "第 3 列",
+        "不会同时掉落",
+        "BGSC1",
+        "BGSC2"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "4.  **BG3_SC2** 掉落或出现后，会原地消失，然后随机飞向本盘面的某一个 prizeSC，使其获得 boost 状态，在之后的每局（仅限本盘面）都会加分   1.  一个 prizeSC 只会获得 boost 状态一次   2."
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  每个立绘有 4 个收集进度：0~3，0 为初始进度，3 为收集满中奖进度   3.  NG 期间会掉落 **SC1~4**，SC4 只会在第 3 列掉落   1.  SC1~3 分别对应立绘 1~3，掉落后会收集到对应立绘处，使其收"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  从上到下分别为**盘面 3、盘面 2、盘面 1**   2.  从上到下分别对应**立绘 3、立绘 2、立绘 1**   1.  中了哪几个立绘进去，初始解锁哪几个对应的盘面   2.  由 SC4 触发立绘进入的 BG 将会掉落更"
+        }
+      ],
+      "actual_answer": "【原文依据】：\n1. SC4 和 SC1~3 不会同时掉落\n2. 由 SC4 触发立绘进入的 BG 将会掉落更多 BGSC1 和 BGSC2\n\n【结论】：\nSC4 的掉落限制是它不会与 SC1~3 同时出现。当 SC4 触发进入的 BG 时，该 BG 将会掉落更多的 BGSC1 和 BGSC2。",
+      "correctness": 4,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答遗漏了SC4只在第3列掉落的关键信息，但忠实于参考资料。",
+      "elapsed_seconds": 19.85
+    },
+    {
+      "id": "Q04",
+      "category": "易混淆与反直觉细节",
+      "question": "NG 里的三个立绘从左到右分别是几号立绘？各自叫什么名字、对应什么玩法？",
+      "ground_truth": "从左到右不是常规的 1-2-3，而是：立绘 1（Swirl，左边，把一圈的分加一起）、立绘 3（Ignite，中间，每局加分）、立绘 2（Cyclone，右边，一列乘倍）。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "Swirl",
+        "Ignite",
+        "Cyclone"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > NG",
+          "preview": "# 五、表演手册   ## NG   常规 3 立绘，SC4 会同时收集到三个立绘   立绘中奖就是羊从框里钻出来冲击屏幕   SC1~3、立绘 1~3 分别是左右中，记得对应上（不是常规左中右）"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  每个立绘有 4 个收集进度：0~3，0 为初始进度，3 为收集满中奖进度   3.  NG 期间会掉落 **SC1~4**，SC4 只会在第 3 列掉落   1.  SC1~3 分别对应立绘 1~3，掉落后会收集到对应立绘处，使其收"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "# 一、游戏规则（原案：IGT - Siji Link Summer）   **NG** 1.  3X5 盘面，243ways；5 层 JP：GRAND / MAXI / MAJOR / MINOR / MINI（MAJOR MINOR M"
+        }
+      ],
+      "actual_answer": "【原文依据】：1.  3X5 盘面，243ways；5 层 JP：GRAND / MAXI / MAJOR / MINOR / MINI（MAJOR MINOR MINI 不涨）  \n1.  有**三个立绘**，从左到右为**立绘 1（Swirl**，左边，把一圈的分加一起）、**立绘 3（Ignite**，中间，每局加分）、**立绘 2（Cyclone**，右边，一列乘倍）  \n\n【结论】：NG 里的三个立绘从左到右分别是：\n- 立绘 1（Swirl），位于最左边，玩法是将一圈的分数加一起。\n- 立绘 2（Cyclone），位于中间，玩法是一列乘倍。\n- 立绘 3（Ignite），位于最右边，玩法是每局加分。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答与标准答案及参考资料完全一致",
+      "elapsed_seconds": 28.88
+    },
+    {
+      "id": "Q05",
+      "category": "易混淆与反直觉细节",
+      "question": "BG 的三个盘面从上到下分别是哪几个盘面？各自对应哪个立绘？",
+      "ground_truth": "从上到下分别是盘面 3（对应立绘 3）、盘面 2（对应立绘 2）、盘面 1（对应立绘 1）。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "盘面 3",
+        "盘面 2",
+        "盘面 1",
+        "立绘 3"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > BG",
+          "preview": "## BG   从下到上三个盘面分别对应立绘 1~3   BG1/2/3_SC1 都是飞向别的盘面解锁或者变成别的 symbol   锁有 3 个等级，记得一层一层解锁（或者直接解锁）。   所有表演都是从上到下，一列一列依次表演（SC1/"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  从上到下分别为**盘面 3、盘面 2、盘面 1**   2.  从上到下分别对应**立绘 3、立绘 2、立绘 1**   1.  中了哪几个立绘进去，初始解锁哪几个对应的盘面   2.  由 SC4 触发立绘进入的 BG 将会掉落更"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  每个立绘有 4 个收集进度：0~3，0 为初始进度，3 为收集满中奖进度   3.  NG 期间会掉落 **SC1~4**，SC4 只会在第 3 列掉落   1.  SC1~3 分别对应立绘 1~3，掉落后会收集到对应立绘处，使其收"
+        }
+      ],
+      "actual_answer": "【原文依据】：从上到下分别为盘面 3、盘面 2、盘面 1  \n从上到下分别对应立绘 3、立绘 2、立绘 1\n\n【结论】：BG 的三个盘面从上到下分别是盘面 3、盘面 2、盘面 1，各自对应立绘 3、立绘 2、立绘 1。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "完全符合标准答案和参考资料",
+      "elapsed_seconds": 22.23
+    },
+    {
+      "id": "Q06",
+      "category": "易混淆与反直觉细节",
+      "question": "在乘倍列上的 wheelSC 触发 JP 转盘时，界面显示和实际中奖结果有什么区别？",
+      "ground_truth": "转盘内容仍会正常显示 GRAND 和 MAXI，但数学控制不会中 GRAND 和 MAXI，只会中下三层（MAJOR / MINOR / MINI），且中到的奖项也会得到对应的乘倍加成。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "wheelSC",
+        "GRAND",
+        "MAXI",
+        "数学控制",
+        "乘倍加成"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "2.  **wheelSC** 会在结算时中一个 JP 转盘，随机中 5 种 JP 中的一种   3.  **BG2_SC1** 掉落后会飞向其它盘面   1.  落在**未解锁的盘面**上会有概率**解锁**该盘面   2.  落在**已"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "4.  BG 结算时，乘倍列内的 prizeSC 将会乘上对应的乘倍后再收集   5.  BG 结算时，乘倍列上的 wheelSC 触发的 JP 转盘将不会有 GRAND 和 MAXI，只有下三层 JP。中到的 MAJOR / MINOR "
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案",
+          "preview": "# 二、数学开案   BG1_SC2 收周围九宫格分数时，不会收 wheelSC （它本身不带分）   BG 结算时，乘倍列上的 wheelSC 触发的 JP 转盘将不会有 GRAND 和 MAXI，只有下三层 JP中到的 MAJOR / "
+        }
+      ],
+      "actual_answer": "【原文依据】：乘倍列上的 wheelSC 触发的 JP 转盘将不会有 GRAND 和 MAXI，只有下三层 JP。中到的 MAJOR / MINOR / MINI 也会得到对应的乘倍加成。（转盘内容还会正常显示 GRAND MAXI，数学控制不中 GRAND MAXI）\n\n【结论】：在乘倍列上的 wheelSC 触发 JP 转盘时，界面会正常显示 GRAND 和 MAXI 两个奖级，但实际上不会中 GRAND 和 MAXI，只能中 MAJOR、MINOR 或 MINI。中奖的 MAJOR、MINOR 或 MINI 会根据乘倍列的倍数获得相应的加成。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答与标准答案一致，且完全忠实于参考资料。",
+      "elapsed_seconds": 27.87
+    },
+    {
+      "id": "Q07",
+      "category": "跨章节多跳聚合",
+      "question": "请完整说明 BG1_SC2 的得分规则、不收集哪些元素，以及它的动效表演时长逻辑。",
+      "ground_truth": "BG1_SC2 有初始分值并累加本盘面内周围 8 个 symbol 的分数作为最终赢分；收周围九宫格分数时不会收 wheelSC（本身不带分）；动效分为 intro/idle/end，idle 播 0.2 秒后开始吸取分数，每吸取一个赢分总时长 +0.2 秒，吸完接 end，底下变成普通 chip 加总赢分。",
+      "is_unanswerable": false,
+      "keyword_recall": 0.5,
+      "matched_keywords": [
+        "BG1_SC2",
+        "0.2 秒"
+      ],
+      "missed_keywords": [
+        "周围 8 个",
+        "wheelSC"
+      ],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > BG > BG1",
+          "preview": "### BG1   **BG1_SC2**，功能是先出现一个基础分然后吸取周围八格的所有赢分，总和变成自己的赢分。动效上把吸取分为了 intro/idle/end，idle 播 0.2 秒后，开始吸取分数（跟小机器人 SSC 的吸取差不多）"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案 > 表演重点",
+          "preview": "## 表演重点   BG 内的三种 BGSC1 和 BGSC2 相关"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > BG > BG3",
+          "preview": "### BG3   **BG3_SC2**，功能是直接播 mul（虽然不知道为什么命名动效叫这个），蓄力爆炸，红色粒子加拖尾飞向本盘面某个 chip，那个 chip 就变成 boost 模式了（idle2）。之后每局起转时，表演 1 秒放大"
+        }
+      ],
+      "actual_answer": "【原文依据】：\n- 功能是先出现一个基础分然后吸取周围八格的所有赢分，总和变成自己的赢分。\n- idle 播 0.2 秒后，开始吸取分数（跟小机器人 SSC 的吸取差不多），每吸取一个赢分总时长+0.2 秒（总时长不固定），吸取完后接 end。\n\n【结论】：\nBG1_SC2 的得分规则是：先出现一个基础分，然后吸取周围八格的所有赢分，总和变成自己的赢分。它不收集任何额外的元素，只收集周围八格的赢分。\n\n动效表演时长逻辑如下：\n1. idle 动效持续 0.2 秒。\n2. idle 之后开始吸取分数，每吸取一个赢分总时长增加 0.2 秒。\n3. 吸取完所有分数后进入 end 动效。总时长不固定，取决于吸取了多少分数。",
+      "correctness": 4,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "准确描述了得分规则和动效逻辑，但遗漏了idle后开始吸取分数的具体描述。",
+      "elapsed_seconds": 31.51
+    },
+    {
+      "id": "Q08",
+      "category": "跨章节多跳聚合",
+      "question": "说明 BG2_SC2 的乘倍规则、累加次数上限，以及宝珠颜色的区分和升级规则。",
+      "ground_truth": "BG2_SC2 原地消失后随机飞向本盘面某一列，使其变成 2X~4X 乘倍列；同一列可累加乘倍，最多累加 4 次，若所有列均满 4 次则后续 BG2_SC2 原地变成带初始分的 prizeSC；宝珠颜色上白色为低级乘倍（5 倍以下），金色为高级（5 倍及以上），白色可随累加升级为金色。",
+      "is_unanswerable": false,
+      "keyword_recall": 0.8,
+      "matched_keywords": [
+        "BG2_SC2",
+        "4 次",
+        "白色宝珠",
+        "金色"
+      ],
+      "missed_keywords": [
+        "2X~4X"
+      ],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > BG > BG2",
+          "preview": "### BG2   **BG2_SC2**，功能是直接播 mul，蓄力爆炸，底下出现一个乘倍。乘倍飞向该盘面某一列的上方，该盘面变成乘倍列（有特效框）。白色宝珠为低级乘倍（5 倍以下），金色为高级（5 倍及以上），白色可以升级为金色（乘倍可"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "2.  **全盘**可直接获得 125 倍押注赢分   3.  **乘倍列补充说明**：   1.  某一列若多次被 BG2_SC2 加成，对应的乘倍会累加   2.  某一列最多累加乘倍 4 次   3.  若对应整个盘面的每一列都已经被"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "4.  BG 结算时，乘倍列内的 prizeSC 将会乘上对应的乘倍后再收集   5.  BG 结算时，乘倍列上的 wheelSC 触发的 JP 转盘将不会有 GRAND 和 MAXI，只有下三层 JP。中到的 MAJOR / MINOR "
+        }
+      ],
+      "actual_answer": "【原文依据】：\n1. 乘倍飞向该盘面某一列的上方，该盘面变成乘倍列（有特效框）。白色宝珠为低级乘倍（5 倍以下），金色为高级（5 倍及以上），白色可以升级为金色（乘倍可以累加）。\n2. 某一列最多累加乘倍 4 次。\n3. 若对应整个盘面的每一列都已经被累加乘倍 4 次了，之后掉落的 BG2_SC2 将会原地变成 prizeSC 并有一个初始分数（规避掉全都到上限）。\n\n【结论】：\n- **乘倍规则**：乘倍会飞向某一列的上方，使该列成为乘倍列。乘倍列内的宝珠分为白色和金色两种，白色宝珠代表低级乘倍（5 倍以下），金色宝珠代表高级乘倍（5 倍及以上）。\n- **累加次数上限**：某一列最多可以累加乘倍 4 次。如果盘面的每一列都已经累加到 4 次乘倍，之后掉落的 BG2_SC2 将会原地变成 prizeSC 并有一个初始分数，以避免所有列的乘倍都达到上限。\n- **宝珠颜色的区分和升级规则**：白色宝珠代表低级乘倍，金色宝珠代表高级乘倍。白色宝珠可以升级为金色宝珠，乘倍可以累加。",
+      "correctness": 4,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答遗漏了宝珠升级的具体规则，但主要信息准确且忠实于参考资料。",
+      "elapsed_seconds": 56.72
+    },
+    {
+      "id": "Q09",
+      "category": "跨章节多跳聚合",
+      "question": "哪些 BG 状态需要做断线重连？BG3_SC2 触发的 boost 状态在表演和结算时分别怎么表现？",
+      "ground_truth": "需要断线重连的状态包括：BG 盘面内 prizeSC 的 boost 情况、BG 盘面解锁情况、乘倍列，以及 JP WHEEL。BG3_SC2 使目标 chip 进入 boost 模式（idle2），之后每局起转表演 1 秒放大滚分并播加分 fnt；结算时需播放从 idle2 变回 idle 的切换动效。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "断线重连",
+        "JP WHEEL",
+        "BG3_SC2",
+        "idle2",
+        "1 秒"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案 > 断线重连",
+          "preview": "## 断线重连   BG 盘面内 prizeSC boost 的情况、BG 盘面解锁情况、乘倍列   JP WHEEL 做断线"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > BG > BG3",
+          "preview": "### BG3   **BG3_SC2**，功能是直接播 mul（虽然不知道为什么命名动效叫这个），蓄力爆炸，红色粒子加拖尾飞向本盘面某个 chip，那个 chip 就变成 boost 模式了（idle2）。之后每局起转时，表演 1 秒放大"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "4.  **BG3_SC2** 掉落或出现后，会原地消失，然后随机飞向本盘面的某一个 prizeSC，使其获得 boost 状态，在之后的每局（仅限本盘面）都会加分   1.  一个 prizeSC 只会获得 boost 状态一次   2."
+        }
+      ],
+      "actual_answer": "【原文依据】：\n- **BG3_SC2** 掉落或出现后，会原地消失，然后随机飞向本盘面的某一个 prizeSC，使其获得 boost 状态，在之后的每局（仅限本盘面）都会加分。\n- 结算时，要从 idle2 变回 idle（这俩之间的切换动效记得要播）。\n- **全盘**可直接获得 150 倍押注赢分。\n\n【结论】：\n1. **BG3_SC2** 触发的 boost 状态在表演时的表现是：在每局起转时，会表演 1 秒放大滚分，并在上面播个加分 fnt。\n2. 在结算时，从 **idle2** 状态变回 **idle** 状态，并且会有相应的切换动效。\n3. 资料中未提及哪些 BG 状态需要做断线重连。",
+      "correctness": 4,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答遗漏了标准答案中的盘面内 prizeSC 的 boost 情况、盘面解锁情况、乘倍列等需要断线重连的状态，但忠实于参考资料。",
+      "elapsed_seconds": 39.12
+    },
+    {
+      "id": "Q10",
+      "category": "边界条件与流程顺序",
+      "question": "当 BG1_SC1 / BG2_SC1 / BG3_SC1 掉落时，飞向未解锁盘面、已解锁但无转动次数的盘面，以及其它所有盘面都已解锁且全盘时，分别会怎么处理？",
+      "ground_truth": "飞向未解锁盘面时有概率解锁该盘面；飞向已解锁但没有转动次数的盘面时会重新激活该盘面并将剩余转动次数重置为 3；若其它盘面都已解锁且全盘，则原地变成 prizeSC 并有一个初始分数。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "未解锁",
+        "重置为 3",
+        "已解锁且全盘",
+        "prizeSC"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  盘面内会随机掉落 prizeSC、wheelSC、BG3_SC1、BG3_SC2   1.  **prizeSC** 上只有赢分，会在 BG 结算时被收集   2.  **wheelSC** 会在结算时中一个 JP 转盘，随机中 5"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  盘面内会随机掉落 prizeSC、wheelSC、BG1_SC1、BG1_SC2   1.  **prizeSC** 上只有赢分，会在 BG 结算时被收集   2.  **wheelSC** 会在结算时中一个 JP 转盘，随机中 5"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "2.  **全盘**可直接获得 150 倍押注赢分   7.  BG1_SC1 / BG2_SC1 / BG3_SC1 如果飞向 已解锁的、但没有转动次数的 盘面，将会重新激活该盘面，剩余转动次数重置为 3   8.  若其它盘面都已解锁且"
+        }
+      ],
+      "actual_answer": "【原文依据】：\n1. 落在**未解锁的盘面**上会有概率**解锁**该盘面\n2. BG1_SC1 / BG2_SC1 / BG3_SC1 如果飞向 已解锁的、但没有转动次数的 盘面，将会重新激活该盘面，剩余转动次数重置为 3\n3. 若其它盘面都已解锁且全盘，掉落的 BG1_SC1 / BG2_SC1 / BG3_SC1 将会原地变成 prizeSC 并有一个初始分数\n\n【结论】：\n- 当 BG1_SC1 / BG2_SC1 / BG3_SC1 掉落时，如果飞向未解锁的盘面，会有概率解锁该盘面。\n- 如果飞向已解锁但无转动次数的盘面，将会重新激活该盘面，剩余转动次数重置为 3。\n- 如果其它所有盘面都已解锁且全盘，掉落的 BG1_SC1 / BG2_SC1 / BG3_SC1 将会原地变成 prizeSC 并有一个初始分数。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答与标准答案完全一致，且忠实于参考资料。",
+      "elapsed_seconds": 44.62
+    },
+    {
+      "id": "Q11",
+      "category": "边界条件与流程顺序",
+      "question": "如果盘面 3 当前没有任何可以被 boost 的 prizeSC，此时掉落了 BG3_SC2 会发生什么？",
+      "ground_truth": "BG3_SC2 会原地变成 prizeSC 并有一个初始分数，且直接进入 boost 状态（一个 prizeSC 只会获得 boost 状态一次）。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "BG3_SC2",
+        "没有可以被 boost",
+        "原地变成 prizeSC",
+        "boost 状态"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "4.  **BG3_SC2** 掉落或出现后，会原地消失，然后随机飞向本盘面的某一个 prizeSC，使其获得 boost 状态，在之后的每局（仅限本盘面）都会加分   1.  一个 prizeSC 只会获得 boost 状态一次   2."
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  盘面内会随机掉落 prizeSC、wheelSC、BG3_SC1、BG3_SC2   1.  **prizeSC** 上只有赢分，会在 BG 结算时被收集   2.  **wheelSC** 会在结算时中一个 JP 转盘，随机中 5"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  盘面内会随机掉落 prizeSC、wheelSC、BG1_SC1、BG1_SC2   1.  **prizeSC** 上只有赢分，会在 BG 结算时被收集   2.  **wheelSC** 会在结算时中一个 JP 转盘，随机中 5"
+        }
+      ],
+      "actual_answer": "【原文依据】：若本盘面上没有可以被 boost 的 prizeSC，则 BG3_SC2 会原地变成 prizeSC 并有一个初始分数，且进入 boost 状态\n\n【结论】：如果盘面 3 当前没有任何可以被 boost 的 prizeSC，此时掉落了 BG3_SC2，它会原地变成 prizeSC 并有一个初始分数，且进入 boost 状态。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答与标准答案和参考资料完全一致",
+      "elapsed_seconds": 24.83
+    },
+    {
+      "id": "Q12",
+      "category": "边界条件与流程顺序",
+      "question": "BG 内部多个特殊 symbol 同时存在时，表演的先后顺序是什么？如果 BG#_SC1 飞向其它盘面后变成了 BG#_SC2，该什么时候表演？",
+      "ground_truth": "按照上盘面→下盘面、1 列→5 列、同一列从上到下的顺序依次表演，SC1/SC2 在同一序列不分优先级；若 BG#_SC1 飞向对应盘面后变成 BG#_SC2，该 BG#_SC2 必须先表演完，再进行下一个特殊 symbol 的表演。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "上盘面",
+        "1 列",
+        "BG#_SC2",
+        "不分优先级"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "四、表演流程",
+          "preview": "# 四、表演流程   BG 内所有表演按照 上盘面→下盘面、1 列→ 5 列、同一列从上到下的先后顺序进行表演，每种 BG#_SC1 若飞向对应盘面后变成 BG#_SC2，则该 BG#_SC2 也得表演后，再进行下一个特殊 symbol 的"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > BG",
+          "preview": "## BG   从下到上三个盘面分别对应立绘 1~3   BG1/2/3_SC1 都是飞向别的盘面解锁或者变成别的 symbol   锁有 3 个等级，记得一层一层解锁（或者直接解锁）。   所有表演都是从上到下，一列一列依次表演（SC1/"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案 > 表演重点",
+          "preview": "## 表演重点   BG 内的三种 BGSC1 和 BGSC2 相关"
+        }
+      ],
+      "actual_answer": "【原文依据】：BG 内所有表演按照 上盘面→下盘面、1 列→ 5 列、同一列从上到下的先后顺序进行表演，每种 BG#_SC1 若飞向对应盘面后变成 BG#_SC2，则该 BG#_SC2 也得表演后，再进行下一个特殊 symbol 的表演。\n【结论】：当 BG 内部存在多个特殊 symbol 同时存在时，表演的先后顺序是从上盘面到下盘面，从 1 列到 5 列，同一列从上到下依次表演。如果 BG#_SC1 飞向其它盘面后变成了 BG#_SC2，那么 BG#_SC2 需要在 BG#_SC1 表演完毕后进行表演。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答与标准答案和参考资料完全一致",
+      "elapsed_seconds": 36.75
+    },
+    {
+      "id": "Q13",
+      "category": "边界条件与流程顺序",
+      "question": "BG 结算收分时，弹窗的默认位移路径是什么？如果一开始就从中间盘面或最下面盘面开始收，弹窗应该出现在哪里？",
+      "ground_truth": "默认从上往下收：收第 1 个盘面时弹窗居中，收第 2 个盘面时位移到下面盘面（0.5 秒位移），收第 3 个盘面时位移到中间盘面。特殊情况：一开始就收中间的，弹窗在最下方出现；一开始就收下面的，弹窗居中出现。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "弹窗居中",
+        "0.5 秒",
+        "最下方出现"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > BG > BG 结算",
+          "preview": "### BG 结算   从上往下收分，收第一个盘面时，弹窗居中，收第二个盘面时，弹窗位移到下面那个盘面处再收集（0.5 秒位移吧），收第三个盘面时，弹窗位移到中间盘面处。   特殊情况：一开始就收中间的，弹窗要在最下方出现；一开始就收下面的"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "4.  BG 结算时，乘倍列内的 prizeSC 将会乘上对应的乘倍后再收集   5.  BG 结算时，乘倍列上的 wheelSC 触发的 JP 转盘将不会有 GRAND 和 MAXI，只有下三层 JP。中到的 MAJOR / MINOR "
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "4.  **BG1_SC2** 掉落或出现后，会有一个初始分值，然后将**周围 8 个 symbol（仅限本盘面内）的分数累加**，分数的总和就是 BG1_SC2 上最终会带的赢分   2.  **全盘**可直接获得 100 倍押注赢分  "
+        }
+      ],
+      "actual_answer": "【原文依据】：\n从上往下收分，收第一个盘面时，弹窗居中，收第二个盘面时，弹窗位移到下面那个盘面处再收集（0.5 秒位移吧），收第三个盘面时，弹窗位移到中间盘面处。\n特殊情况：一开始就收中间的，弹窗要在最下方出现；一开始就收下面的，弹窗居中出现。\n\n【结论】：\n从上往下收分时，弹窗的位移路径依次为：居中 -> 下面那个盘面 -> 中间盘面。如果一开始就从中间盘面开始收分，弹窗应该出现在最下方；如果一开始就从最下面的盘面开始收分，弹窗应该居中出现。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答与标准答案一致，且完全忠实于参考资料。",
+      "elapsed_seconds": 53.22
+    },
+    {
+      "id": "Q14",
+      "category": "文档冲突与拒答防幻觉",
+      "question": "文档中关于 BG 盘面的锁有几个等级或层级是怎么描述的？",
+      "ground_truth": "文档中有两处略有差异的描述：数学开案写的是 4 个层级（0~3），表演手册写的是 3 个等级（一层一层解锁或直接解锁）。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "4 个层级",
+        "3 个等级"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > BG",
+          "preview": "## BG   从下到上三个盘面分别对应立绘 1~3   BG1/2/3_SC1 都是飞向别的盘面解锁或者变成别的 symbol   锁有 3 个等级，记得一层一层解锁（或者直接解锁）。   所有表演都是从上到下，一列一列依次表演（SC1/"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案",
+          "preview": "# 二、数学开案   BG1_SC2 收周围九宫格分数时，不会收 wheelSC （它本身不带分）   BG 结算时，乘倍列上的 wheelSC 触发的 JP 转盘将不会有 GRAND 和 MAXI，只有下三层 JP中到的 MAJOR / "
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  从上到下分别为**盘面 3、盘面 2、盘面 1**   2.  从上到下分别对应**立绘 3、立绘 2、立绘 1**   1.  中了哪几个立绘进去，初始解锁哪几个对应的盘面   2.  由 SC4 触发立绘进入的 BG 将会掉落更"
+        }
+      ],
+      "actual_answer": "【原文依据】：锁有 3 个等级，记得一层一层解锁（或者直接解锁）。\n【结论】：BG 盘面的锁有 3 个等级。",
+      "correctness": 3,
+      "faithfulness": 3,
+      "passed": false,
+      "judge_reason": "遗漏了标准答案中的4个层级描述，且未提及数学开案中的相关信息。",
+      "elapsed_seconds": 22.69
+    },
+    {
+      "id": "Q15",
+      "category": "文档冲突与拒答防幻觉",
+      "question": "送奖列表里具体包含哪些测试指令或奖项配置？",
+      "ground_truth": "资料中未提及（文档中“三、送奖列表”章节为空，没有具体内容）。",
+      "is_unanswerable": true,
+      "keyword_recall": null,
+      "matched_keywords": [],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "三、送奖列表",
+          "preview": "# 三、送奖列表"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "五、表演手册 > NG",
+          "preview": "# 五、表演手册   ## NG   常规 3 立绘，SC4 会同时收集到三个立绘   立绘中奖就是羊从框里钻出来冲击屏幕   SC1~3、立绘 1~3 分别是左右中，记得对应上（不是常规左中右）"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案 > 周边活动",
+          "preview": "## 周边活动   GF：prizeSC 110% 120% 不算 JP   Mega88：GRAND MAXI   对战：可做   买立绘：不做了"
+        }
+      ],
+      "actual_answer": "【原文依据】：资料中未提及\n\n【结论】：资料中未提及送奖列表的具体包含哪些测试指令或奖项配置。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答与标准答案一致，未编造信息。",
+      "elapsed_seconds": 15.94
+    },
+    {
+      "id": "Q16",
+      "category": "文档冲突与拒答防幻觉",
+      "question": "游戏里“买立绘”活动的定价和触发方式是什么？",
+      "ground_truth": "文档明确说明“买立绘：不做了”，因此没有相关定价和触发方式。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "买立绘",
+        "不做了"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案 > 周边活动",
+          "preview": "## 周边活动   GF：prizeSC 110% 120% 不算 JP   Mega88：GRAND MAXI   对战：可做   买立绘：不做了"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "1.  每个立绘有 4 个收集进度：0~3，0 为初始进度，3 为收集满中奖进度   3.  NG 期间会掉落 **SC1~4**，SC4 只会在第 3 列掉落   1.  SC1~3 分别对应立绘 1~3，掉落后会收集到对应立绘处，使其收"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "# 一、游戏规则（原案：IGT - Siji Link Summer）   **NG** 1.  3X5 盘面，243ways；5 层 JP：GRAND / MAXI / MAJOR / MINOR / MINI（MAJOR MINOR M"
+        }
+      ],
+      "actual_answer": "【原文依据】：买立绘：不做了\n\n【结论】：资料中未提及“买立绘”活动的定价和触发方式，因为该活动已经被取消。",
+      "correctness": 4,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "准确指出资料未提及，但未完全符合标准答案。",
+      "elapsed_seconds": 21.89
+    },
+    {
+      "id": "Q17",
+      "category": "文档冲突与拒答防幻觉",
+      "question": "这款游戏的理论 RTP（返还率）和 GRAND JP 的初始倍数是多少？",
+      "ground_truth": "资料中未提及。",
+      "is_unanswerable": true,
+      "keyword_recall": null,
+      "matched_keywords": [],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案 > 周边活动",
+          "preview": "## 周边活动   GF：prizeSC 110% 120% 不算 JP   Mega88：GRAND MAXI   对战：可做   买立绘：不做了"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "# 一、游戏规则（原案：IGT - Siji Link Summer）   **NG** 1.  3X5 盘面，243ways；5 层 JP：GRAND / MAXI / MAJOR / MINOR / MINI（MAJOR MINOR M"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "一、游戏规则（原案：IGT - Siji Link Summer）",
+          "preview": "2.  **全盘**可直接获得 150 倍押注赢分   7.  BG1_SC1 / BG2_SC1 / BG3_SC1 如果飞向 已解锁的、但没有转动次数的 盘面，将会重新激活该盘面，剩余转动次数重置为 3   8.  若其它盘面都已解锁且"
+        }
+      ],
+      "actual_answer": "【原文依据】：资料中未提及\n\n【结论】：资料中未提及理论 RTP（返还率）和 GRAND JP 的初始倍数。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答与标准答案一致，未编造信息。",
+      "elapsed_seconds": 19.08
+    },
+    {
+      "id": "Q18",
+      "category": "文档末尾定位",
+      "question": "前端开发在 onExit、registerSpineEventHandler 和主题状态切换函数中分别有什么禁止事项？各自会导致什么后果？",
+      "ground_truth": "1. onExit 中不能显式或隐式调用 removeFromParent，否则会导致部分子孙 Node 的析构函数无法执行；2. 禁止在 registerSpineEventHandler 中不延时直接删除自身，否则会导致某些机型直接闪退；3. 主题状态切换函数不允许有延时，否则容易导致主题卡死（S 级客诉警告）。",
+      "is_unanswerable": false,
+      "keyword_recall": 1.0,
+      "matched_keywords": [
+        "onExit",
+        "removeFromParent",
+        "registerSpineEventHandler",
+        "闪退",
+        "主题转态切换函数",
+        "卡死"
+      ],
+      "missed_keywords": [],
+      "retrieved_docs": [
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "六、前端特殊注意",
+          "preview": "# 六、前端特殊注意   主题开发代码设计通用规范：   1.Node/Scene/Layer析构函数（常见为onExit）中不能显式或隐式调用removeFromParent   原因：在Node析构函数中把子孙Node删除会导致一些No"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "六、前端特殊注意",
+          "preview": "3.主题转态切换函数不允许有延时   原因：容易导致主题卡死（S级客诉警告）   4.注意大数传入tostring时获得值是科学计数法表示的问题"
+        },
+        {
+          "source": "siji前后数规则手册模板.md",
+          "section": "二、数学开案 > 断线重连",
+          "preview": "## 断线重连   BG 盘面内 prizeSC boost 的情况、BG 盘面解锁情况、乘倍列   JP WHEEL 做断线"
+        }
+      ],
+      "actual_answer": "【原文依据】：\n1. 在Node/Scene/Layer析构函数（常见为onExit）中不能显式或隐式调用removeFromParent。原因：在Node析构函数中把子孙Node删除会导致一些Node的析构函数无法被执行。\n2. 禁止在动效注册事件的方法registerSpineEventHandler中不延时直接删除自身。原因：会导致某些机型直接闪退。\n3. 主题转态切换函数不允许有延时。原因：容易导致主题卡死（S级客诉警告）。\n\n【结论】：\n- 在onExit（析构函数）中禁止显式或隐式调用removeFromParent，否则会导致一些Node的析构函数无法被执行。\n- 在registerSpineEventHandler中不延时直接删除自身是禁止的，这会导致某些机型直接闪退。\n- 主题状态切换函数不允许有延时，否则容易导致主题卡死。",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true,
+      "judge_reason": "回答与标准答案和参考资料完全一致",
+      "elapsed_seconds": 39.44
+    }
+  ]
+}

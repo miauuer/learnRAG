@@ -1,11 +1,10 @@
 from pathlib import Path
-from operator import itemgetter  # ⭐ 新增：用于从字典中提取指定字段
 from langchain_ollama import OllamaEmbeddings, ChatOllama
 from langchain_chroma import Chroma
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder  # ⭐ 新增
-from langchain_core.messages import HumanMessage, AIMessage  # ⭐ 新增
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder  
+from langchain_core.messages import HumanMessage, AIMessage  
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnableLambda
+from retriever import HybridRetriever
 
 # 1. 定义向量库路径与记忆轮数
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -14,31 +13,19 @@ MAX_HISTORY_TURNS = 3  # ⭐ 保留最近 3 轮对话
 
 def format_docs(docs):
     print("\n--- [底层检索到的参考片段] ---")
+    blocks = []
     for i, doc in enumerate(docs, 1):
         source = Path(doc.metadata.get("source", "未知")).name
-        print(f"[{i}] 来源: {source} | 内容: {doc.page_content.strip()[:60]}...")
+        vec_r = doc.metadata.get("vec_rank")
+        bm25_r = doc.metadata.get("bm25_rank")
+        rank_tag = f" [vec:{vec_r or '-'} bm25:{bm25_r or '-'}]" if (vec_r or bm25_r) else ""
+        print(f"[{i}] 来源: {source}{rank_tag} | 内容: {doc.page_content.strip()[:80]}...")
+        blocks.append(f"=== 片段 {i} ===\n{doc.page_content.strip()}")
     print("------------------------------\n")
-    return "\n\n".join(doc.page_content for doc in docs)
+    return "\n\n".join(blocks)
 
-def main():
-    # 2. 连接本地向量库与大模型
-    embeddings = OllamaEmbeddings(model="bge-m3")
-    vectorstore = Chroma(
-        persist_directory=str(CHROMA_DIR),
-        embedding_function=embeddings
-    )
-    retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
-    llm = ChatOllama(model="qwen2.5:7b", temperature=0)
 
-    def format_history(chat_history):
-        lines = []
-        for msg in chat_history:
-            role = "用户" if isinstance(msg, HumanMessage) else "助手"
-            lines.append(f"{role}: {msg.content}")
-        return "\n".join(lines)
-
-    # 2.5 ⭐ 结合历史对话改写检索词（首轮直接跳过，避免多余调用）
-    rewrite_prompt = ChatPromptTemplate.from_template("""你是一个检索词改写助手。请根据【对话历史】，把【最新问题】改写成一个独立、完整、不包含“它/他/她/前者/后者/这个”等模糊指代的检索问题。
+REWRITE_PROMPT = ChatPromptTemplate.from_template("""你是一个检索词改写助手。请根据【对话历史】，把【最新问题】改写成一个独立、完整、不包含“它/他/她/前者/后者/这个”等模糊指代的检索问题。
 
 改写规则：
 1. 如果出现“前者”“后者”，必须先看用户上一轮提问中并列提到的两个对象（如“A和B”），确定“前者=A、后者=B”，再结合助手回答替换为对应的具体实体名称。
@@ -59,28 +46,53 @@ def main():
 【最新问题】
 {question}
 改写结果:""")
-    rewrite_chain = rewrite_prompt | llm | StrOutputParser()
 
-    def contextualize_query(inputs):
-        if not inputs["chat_history"]:
-            return inputs["question"]
-        rewritten = rewrite_chain.invoke({
-            "history_text": format_history(inputs["chat_history"]),
-            "question": inputs["question"],
-        }).strip()
-        print(f"\n🔍 [Query 改写]: {inputs['question']} -> {rewritten}")
-        return rewritten
+
+def format_history(chat_history):
+    lines = []
+    for msg in chat_history:
+        role = "用户" if isinstance(msg, HumanMessage) else "助手"
+        lines.append(f"{role}: {msg.content}")
+    return "\n".join(lines)
+
+
+def rewrite_query(question: str, chat_history, rewrite_chain) -> str:
+    """结合对话历史生成检索问题，首轮直接使用原问题。"""
+    if not chat_history:
+        return question
+
+    rewritten = rewrite_chain.invoke({
+        "history_text": format_history(chat_history),
+        "question": question,
+    }).strip()
+    print(f"\n🔍 [Query 改写]: {question} -> {rewritten}")
+    return rewritten
+
+
+def main():
+    # 2. 连接本地向量库与大模型
+    embeddings = OllamaEmbeddings(model="bge-m3")
+    vectorstore = Chroma(
+        persist_directory=str(CHROMA_DIR),
+        embedding_function=embeddings
+    )
+    retriever = HybridRetriever(vectorstore, k=5, mode="hybrid")
+    llm = ChatOllama(model="qwen2.5:7b", temperature=0)
+
+    rewrite_chain = REWRITE_PROMPT | llm | StrOutputParser()
 
     # 3. ⭐ 改为 from_messages，插入历史对话占位符
     prompt = ChatPromptTemplate.from_messages([
         ("system", """你是一个严谨的企业知识库助手。请严格根据以下【参考资料】回答用户的问题。
 
 回答要求：
-1. 如果参考资料中没有相关信息，直接回答“资料中未提及”，严禁编造。
-2. 回答前先逐字核对参考资料中的关键原文（尤其是顺序、数字、编号对应关系和是非判断），不要被用户提问中的预设或常识惯性带偏。
-3. 回答格式：
-   - 【原文依据】：摘录参考资料中与问题直接相关的 1~2 句关键原文
-   - 【结论】：严格基于上述原文给出清晰回答；若用户问题中的前提或顺序与原文不符，请直接指出并纠正
+1. 全面阅读所有【参考资料】片段，不要只看某一个片段就下结论；若问题包含多个子问，请逐一核对并完整回答。
+2. 严禁凭常识惯性自行重排顺序或脑补（例如原文若写“从左到右为 1、3、2”，结论必须严格保持 1、3、2，绝不可擅自改为 1、2、3）。
+3. 如果不同章节对同一概念存在不同表述，必须把所有表述及所属章节一并列出，不要遗漏。
+4. 如果参考资料中完全没有相关信息，直接回答“资料中未提及”，严禁编造。
+5. 回答格式：
+   - 【原文依据】：摘录参考资料中与问题相关的所有关键原文（可多条）
+   - 【结论】：严格基于上述原文逐点给出清晰、完整的回答；若用户提问的前提与原文不符，请直接指出并纠正
 
 【参考资料】：
 {context}"""),
@@ -88,17 +100,7 @@ def main():
         ("human", "{question}")
     ])
 
-    # 4. ⭐ 改造 RAG 链：输入从纯字符串改为字典 {"question": ..., "chat_history": ...}
-    rag_chain = (
-        {
-            "context": RunnableLambda(contextualize_query) | retriever | format_docs,
-            "question": itemgetter("question"),
-            "chat_history": itemgetter("chat_history"),
-        }
-        | prompt
-        | llm
-        | StrOutputParser()
-    )
+    rag_chain = prompt | llm | StrOutputParser()
 
     chat_history = []  # ⭐ 初始化记忆列表
 
@@ -109,12 +111,15 @@ def main():
             break
         if not query:
             continue
+        # 改写后的问题只用于检索，回答时保留用户原话。
+        search_query = rewrite_query(query, chat_history, rewrite_chain)
+        docs = retriever.invoke(search_query)
+        context = format_docs(docs)
 
-        print("💡 回答:\n", end="", flush=True)  # ⭐ 先打印前缀，不换行
-        full_answer = ""  # ⭐ 用来攒完整回答，方便后面存进记忆
-
-        # ⭐ 1. invoke 改成 stream
+        print("💡 回答:\n", end="", flush=True)
+        full_answer = ""
         for chunk in rag_chain.stream({
+            "context": context,
             "question": query,
             "chat_history": chat_history
         }):
